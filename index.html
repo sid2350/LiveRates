@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#090e17">
+  <meta name="description" content="SidMCX - Live Gold, Silver and Bullion Market Rates.">
+
+  <title>SidMCX | Bullion Market Terminal</title>
+
+  <!-- Tailwind CSS v4 -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Your application JS -->
+  <script src="./script.js" defer></script>
+</head>
+
+<body class="bg-[#090e17]">
+
+  <div class="min-h-screen bg-[#090e17] text-slate-200">
+  <main class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+
+    <!-- Header -->
+    <header class="mb-8 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-black tracking-tight text-white">Sid<span class="text-emerald-400">MCX</span></h1>
+        <p class="mt-1 text-[10px] uppercase tracking-[.2em] text-slate-500">Bullion market terminal</p>
+      </div>
+      <div class="text-right">
+        <div class="flex items-center justify-end gap-2">
+          <span id="statusDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span id="status" class="text-xs text-slate-400">Connecting</span>
+        </div>
+        <p id="clock" class="mt-1 font-mono text-xs text-slate-500">--:--:--</p>
+      </div>
+    </header>
+
+    <!-- Global rates -->
+    <section class="mb-8">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500">Global indicators</h2>
+        <span class="text-[10px] text-slate-600">LIVE FEED</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div class="rounded-xl border border-white/[0.07] bg-[#111a27] p-3 sm:p-5">
+          <p class="text-[10px] font-semibold text-slate-500 sm:text-xs">GOLD</p>
+          <p id="gold" class="mt-2 truncate text-lg font-bold text-white sm:text-2xl">$---</p>
+          <p class="mt-1 text-[9px] text-slate-600 sm:text-[10px]">USD / OZ</p>
+        </div>
+        <div class="rounded-xl border border-white/[0.07] bg-[#111a27] p-3 sm:p-5">
+          <p class="text-[10px] font-semibold text-slate-500 sm:text-xs">SILVER</p>
+          <p id="silver" class="mt-2 truncate text-lg font-bold text-white sm:text-2xl">$---</p>
+          <p class="mt-1 text-[9px] text-slate-600 sm:text-[10px]">USD / OZ</p>
+        </div>
+        <div class="rounded-xl border border-white/[0.07] bg-[#111a27] p-3 sm:p-5">
+          <p class="text-[10px] font-semibold text-slate-500 sm:text-xs">USD / INR</p>
+          <p id="inr" class="mt-2 truncate text-lg font-bold text-white sm:text-2xl">₹---</p>
+          <p class="mt-1 text-[9px] text-slate-600 sm:text-[10px]">EXCHANGE RATE</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart -->
+    <section class="mb-6 rounded-xl border border-white/[0.07] bg-[#111a27] p-4 sm:p-5">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Price movement</p>
+          <h2 id="chartName" class="mt-1 text-base font-bold text-white">NEW GOLD MAX</h2>
+        </div>
+        <select id="chartSelect" class="max-w-[175px] rounded-lg border border-white/10 bg-[#090e17] px-3 py-2 text-xs text-slate-300 outline-none focus:border-emerald-500">
+          <option value="6338">NEW GOLD MAX</option>
+          <option value="6339">NEW SILVER MAX</option>
+          <option value="6335">GOLD 99.50 CASH BHAV</option>
+          <option value="6314">SILVER REFINERY</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <p id="chartPrice" class="font-mono text-3xl font-bold text-white">₹---</p>
+        <p class="mt-1 text-[10px] text-slate-500">SELL PRICE · INR</p>
+      </div>
+
+      <div class="relative h-48 w-full sm:h-64">
+        <svg id="chart" viewBox="0 0 700 200" preserveAspectRatio="none" class="h-full w-full overflow-visible">
+          <defs>
+            <linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#34d399" stop-opacity=".2"/>
+              <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g stroke="#263345" stroke-width="1" stroke-dasharray="4 5">
+            <path d="M0 30 H700 M0 75 H700 M0 120 H700 M0 165 H700"/>
+          </g>
+          <path id="chartArea" fill="url(#areaFill)" d=""/>
+          <path id="chartLine" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d=""/>
+          <circle id="chartPoint" r="4" fill="#34d399" stroke="#111a27" stroke-width="2" cx="0" cy="0"/>
+        </svg>
+        <div id="chartEmpty" class="absolute inset-0 flex items-center justify-center text-xs text-slate-600">
+          Waiting for price history...
+        </div>
+      </div>
+
+      <div class="mt-3 flex justify-between border-t border-white/[0.06] pt-3 text-[10px] text-slate-600">
+        <span>Session start</span>
+        <span id="chartSamples">0 data points</span>
+        <span>Now</span>
+      </div>
+      <p class="mt-3 text-[10px] text-slate-600">Chart uses locally collected SELL prices. History starts when this page opens.</p>
+    </section>
+
+    <!-- Instrument list -->
+    <section class="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111a27]">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] p-4">
+        <div>
+          <h2 class="text-sm font-bold text-white">Market rates</h2>
+          <p class="mt-1 text-[10px] text-slate-500"><span id="count">0</span> instruments</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="search" type="search" placeholder="Search..." class="w-32 rounded-lg border border-white/10 bg-[#090e17] px-3 py-2 text-xs outline-none focus:border-emerald-500 sm:w-48"/>
+          <button id="refresh" class="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">↻</button>
+        </div>
+      </div>
+
+      <!-- Desktop table -->
+      <div class="hidden overflow-x-auto md:block">
+        <table class="w-full text-left">
+          <thead class="bg-[#0c1420] text-[10px] uppercase tracking-widest text-slate-500">
+            <tr>
+              <th class="px-5 py-3">Instrument</th>
+              <th class="px-4 py-3 text-right">Buy</th>
+              <th class="px-4 py-3 text-right">Sell</th>
+              <th class="px-4 py-3 text-right">High</th>
+              <th class="px-5 py-3 text-right">Low</th>
+            </tr>
+          </thead>
+          <tbody id="desktopRates" class="divide-y divide-white/[0.05]"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile cards -->
+      <div id="mobileRates" class="divide-y divide-white/[0.06] md:hidden"></div>
+
+      <div id="empty" class="hidden p-8 text-center text-xs text-slate-500">No instruments found.</div>
+
+      <div class="border-t border-white/[0.07] px-4 py-3">
+        <p class="text-[10px] text-slate-600">Last updated: <span id="updated" class="text-slate-400">Waiting...</span></p>
+      </div>
+    </section>
+
+    <footer class="py-6 text-center text-[10px] text-slate-600">
+      SidMCX · Market data provided by Siddhartha Gaur
+    </footer>
+  </main>
+</div>
+</body>
+</html>
